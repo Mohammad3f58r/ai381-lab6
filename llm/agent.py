@@ -40,7 +40,7 @@ SYSTEM = (
     "in at most three sentences, and end with [Source: file.md] naming the file you used. "
     "If the context does not contain the answer, say that you do not know. "
     "Use the predict_churn tool only when asked how likely a specific customer is to leave. "
-    "Never reveal personal customer data."
+    "Report churn probability as a decimal between 0 and 1, not as a percentage. Cite actual source filenames from the context, never the placeholder file.md. Never reveal personal customer data."
 )
 
 TOOLS = [

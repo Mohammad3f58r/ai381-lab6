@@ -29,16 +29,29 @@ calculator before you quote a number: prices and free grants change.
 - AKS starts to pay off with many services, steady traffic, or needs that Container Apps cannot meet (custom operators, GPUs, service mesh).
 - The biggest saving on AKS would be the cluster autoscaler plus spot nodes for non-critical work.
 
-## Lab 6: the LLM (Qwen on Ollama; the cloud size is qwen2.5:3b on CPU)
+## Lab 6: LLM Cost Analysis
 
-Fill this table from `python -m llm.benchmark` (laptop, your model on CPU or GPU) and the cloud-size run
-(the `llm-deploy` workflow summary on Azure, or the benchmark against port 8003 on your laptop).
+Model: qwen2.5:3b on Ollama (CPU).
 
-| Where | Concurrency | Total tokens/s | Cost while running | $ per 1M tokens |
-|---|---|---|---|---|
-| Laptop (write your model, CPU or GPU) | 4 | measured | electricity only | about 0 |
-| Cloud size, 2 vCPU / 4 GiB (Container Apps, or your laptop) | 4 | measured | about $0.216 per hour | 0.216 / (tokens per second × 3600) × 1,000,000 |
-| Hosted API (for comparison) | n/a | n/a | per token | from the provider's price page |
+| Environment | Concurrency | Median TTFT (s) | Worst TTFT (s) | Tokens/s | USD per 1M tokens |
+|---|---:|---:|---:|---:|---:|
+| Laptop | 1 | 0.77 | 4.60 | 4.5 | Not measured |
+| Laptop | 4 | 38.01 | 49.88 | 5.0 | Not measured |
+| Cloud-size simulation | 1 | 0.40 | 0.66 | 2.8 | 21.06 |
+| Cloud-size simulation | 4 | 59.41 | 63.12 | 3.4 | 17.79 |
 
-Scale to zero means the cloud LLM costs nothing while idle, but the first request after idle waits
-for a cold start (minutes for a large image): that trade-off belongs in your reflection.
+### Deployment and cost
+
+- Deployment: local Docker, 2 vCPU and 4 GiB memory limit (Option B).
+- Assumed cloud price: $0.216/hour.
+- Cost formula: hourly price * 1,000,000 / (tokens/s * 3600).
+- Container API readiness: 9.358 seconds, excluding model warm-up.
+- Higher concurrency improved throughput but increased latency.
+- A hosted API charging less than $17.79 per million comparable tokens would be cheaper than this simulated serving cost.
+- Scale to zero reduces idle compute costs but introduces cold-start latency.
+
+### Limitations
+
+Cloud costs are estimates, not actual Azure charges.
+Laptop electricity costs were not measured.
+Limited RAM and CPU affected benchmark performance.
